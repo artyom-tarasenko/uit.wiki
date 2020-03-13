@@ -9,6 +9,10 @@ jndiName *is* a string, but still it needs toString() to make it an OQL string I
 
 ```SELECT * FROM INSTANCEOF org.jboss.resource.connectionmanager.InternalManagedConnectionPool imcp WHERE imcp.clf.jndiName.toString()="Pxx-LOOKUP"```
 
+InternalManagedConnectionPool has the connectionCounter org.jboss.resource.connectionmanager.InternalManagedConnectionPool$Counter which counts created and destroyed connections:
+
+```SELECT (imcp.connectionCounter.created - imcp.connectionCounter.destroyed) FROM INSTANCEOF org.jboss.resource.connectionmanager.InternalManagedConnectionPool imcp WHERE (imcp.clf.jndiName.toString() = "Pxx-LOOKUP")```
+
 checkedOut is a HashSet containing the connections currently in use
 
 ```SELECT objects imcp.checkedOut FROM INSTANCEOF org.jboss.resource.connectionmanager.InternalManagedConnectionPool imcp WHERE imcp.clf.jndiName.toString()="Pxx-LOOKUP"```
@@ -39,18 +43,10 @@ voilà
 
 ### Other relevant stuff
 
-connectionCounter org.jboss.resource.connectionmanager.InternalManagedConnectionPool$Counter
-
-Type Name    Value
-
-int |destroyed|9590
-
-int |created|9652
-
-
-
 db2 last statement ([-1:-1]) for the connections from the pool using the object id (not generic, just in case):
-```SELECT objects k4 FROM OBJECTS ( SELECT OBJECTS os[-1:-1] FROM OBJECTS ( SELECT OBJECTS cel.mc.con.openStatements_ FROM OBJECTS ( SELECT OBJECTS s[0:-1] FROM OBJECTS 6429057 s  ) cel  ) os WHERE (os.size > 0) ) k4 
+
+```
+SELECT objects k4 FROM OBJECTS ( SELECT OBJECTS os[-1:-1] FROM OBJECTS ( SELECT OBJECTS cel.mc.con.openStatements_ FROM OBJECTS ( SELECT OBJECTS s[0:-1] FROM OBJECTS 6429057 s  ) cel  ) os WHERE (os.size > 0) ) k4 
 ```
 
 ### Irrelevant stuff
